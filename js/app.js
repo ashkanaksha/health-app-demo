@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-const KEY = "arbabi-demo-v1";
+const KEY = "rahnegasht-health-demo-v2";
 const clone = o => JSON.parse(JSON.stringify(o));
 let S;
 function load(){ try{ const r = localStorage.getItem(KEY); S = r ? JSON.parse(r) : clone(SEED); }catch(e){ S = clone(SEED); } }
