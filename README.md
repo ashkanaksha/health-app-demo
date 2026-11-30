@@ -2,7 +2,7 @@
 
 نسخه‌ی تحت وب و قابل‌استفاده‌ی UI اپلیکیشن پلتفرم سلامت هوشمند و طب سبک زندگی، با داده‌های نمونه.
 
-**نسخه‌ی زنده:** https://ashkanaksha.github.io/arbabi-health-demo/
+**نسخه‌ی زنده:** https://ashkanaksha.github.io/health-app-demo/
 
 ## بخش‌ها
 
