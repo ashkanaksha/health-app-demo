@@ -118,9 +118,10 @@ function moreMenu(r){
   sheet(`<h3>گزینه‌ها</h3>
     <div class="list glass" style="padding:0 14px">
       <a class="li" href="#/${r==="d"?"p":"d"}/home">${ic("users")}<div class="grow"><h4>رفتن به نمای ${r==="d"?"بیمار":"پزشک"}</h4></div></a>
+      <a class="li" href="motion.html">${ic("play")}<div class="grow"><h4>شبیه‌سازی موشن ویزیت با AI</h4><p>از صدای بیمار تا داشبورد پزشک</p></div></a>
       <a class="li" href="https://products.rahnegasht.com/#home" target="_blank" rel="noopener">${ic("spark")}<div class="grow"><h4>محصولات رهنگاشت</h4><p>products.rahnegasht.com</p></div></a>
       <a class="li" id="mReset">${ic("logout")}<div class="grow"><h4>بازنشانی داده‌های نمونه</h4></div></a>
-    </div>`, s => { s.querySelector("#mReset").onclick = () => $("#resetBtn").click(); s.querySelectorAll("a[href^='#']").forEach(a => a.onclick = closeSheet); });
+    </div>`, s => { s.querySelector("#mReset").onclick = () => $("#resetBtn").click(); s.querySelectorAll("a[href^='#'],a[href$='.html']").forEach(a => a.onclick = closeSheet); });
 }
 
 /* ---------- charts ---------- */

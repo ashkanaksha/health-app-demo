@@ -4,6 +4,8 @@
 
 **نسخه‌ی زنده:** https://ashkanaksha.github.io/health-app-demo/
 
+**شبیه‌سازی موشن ویزیت با AI:** https://ashkanaksha.github.io/health-app-demo/motion.html
+
 ## بخش‌ها
 
 **نمای پزشک**

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شبیه‌سازی ویزیت با هوش مصنوعی – دکتر ره نگاشت</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<style>
+:root{--ink:#1f1b3d;--muted:#7a7794;--p1:#9b8cff;--p2:#6d5ce6;--ai:#1d8fa0;--aiBg:#d9f2f5;--ok:#2e8b57;--okBg:#dcf1e4;--warn:#c4701d;--warnBg:#fbe8d5;--bad:#d9434f;--badBg:#fde0e2;--navy:#14203f;--teal:#1fb5c4;--glass:rgba(255,255,255,.62);--stroke:rgba(255,255,255,.9)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0f1530;font-family:Vazirmatn,Tahoma,sans-serif;color:var(--ink)}
+#wrap{position:fixed;inset:0;display:grid;place-items:center}
+#stage{width:1280px;height:720px;position:relative;overflow:hidden;border-radius:18px;transform-origin:center;background:linear-gradient(155deg,#ece7ff 0%,#f4f2fb 38%,#e9f5f8 65%,#f7ecf4 100%);box-shadow:0 30px 90px rgba(0,0,0,.45)}
+#stage.paused *,#stage.paused *::before,#stage.paused *::after{animation-play-state:paused!important}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none}
+.scene{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .8s ease,transform .8s ease;transform:scale(1.02)}
+.scene.on{opacity:1;transform:none}
+.glass{background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--stroke);border-radius:22px;box-shadow:0 12px 34px rgba(80,60,170,.12)}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:4px 11px;border-radius:99px;white-space:nowrap}
+.t-ai{background:var(--aiBg);color:var(--ai)}.t-ok{background:var(--okBg);color:var(--ok)}.t-warn{background:var(--warnBg);color:var(--warn)}.t-bad{background:var(--badBg);color:var(--bad)}.t-p{background:#ebe7ff;color:var(--p2)}
+svg{display:block}
+
+/* chapter bar */
+#chapters{position:absolute;top:18px;left:28px;right:28px;display:flex;gap:10px;z-index:50}
+#chapters div{flex:1;font-size:12px;color:var(--muted);font-weight:600}
+#chapters div i{display:block;height:4px;border-radius:9px;background:rgba(109,92,230,.15);margin-bottom:6px;overflow:hidden}
+#chapters div i b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p1),var(--p2));border-radius:9px;transition:width .4s}
+#chapters div.on{color:var(--p2)}
+#chapters.dark div{color:rgba(255,255,255,.5)}#chapters.dark div.on{color:#fff}#chapters.dark div i{background:rgba(255,255,255,.15)}
+
+/* caption */
+#caption{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:50;background:rgba(20,32,63,.88);color:#fff;font-size:17px;padding:10px 24px;border-radius:14px;white-space:nowrap;transition:opacity .4s;max-width:92%}
+#caption:empty{opacity:0}
+
+/* intro / outro */
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:100%}
+#intro .badge,#outro .badge{font-size:14px;font-weight:700;padding:6px 16px;border-radius:99px;background:var(--aiBg);color:var(--ai);margin-bottom:18px}
+#intro h1{font-size:54px;font-weight:900;line-height:1.4}
+#intro h1 span{background:linear-gradient(90deg,var(--p2),var(--ai));-webkit-background-clip:text;background-clip:text;color:transparent}
+#intro p{font-size:20px;color:var(--muted);margin-top:10px}
+.orb{width:120px;height:120px;border-radius:50%;margin-bottom:26px;position:relative;background:radial-gradient(circle at 35% 30%,#bff4f8,#38c3d3 35%,#6d5ce6 75%,#3a2fa0);box-shadow:0 0 60px rgba(109,92,230,.55);animation:orb 3s ease-in-out infinite}
+.orb::before,.orb::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px solid rgba(109,92,230,.35);animation:ring 2.4s ease-out infinite}
+.orb::after{animation-delay:1.2s}
+@keyframes orb{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes ring{from{transform:scale(.8);opacity:1}to{transform:scale(1.5);opacity:0}}
+#outro{background:linear-gradient(150deg,#14203f 0%,#1a2b57 55%,#0f6b78 100%);color:#fff}
+#outro h1{font-size:60px;font-weight:900;letter-spacing:-1px}
+#outro h2{font-size:26px;font-weight:600;opacity:.9;margin-top:6px}
+#outro .links{display:flex;gap:14px;margin-top:34px}
+#outro .links a{color:#fff;text-decoration:none;font-size:16px;padding:12px 22px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08)}
+#outro .links a.pri{background:var(--teal);border-color:var(--teal);color:#0d1b38;font-weight:800}
+.tri{width:84px;height:84px;margin-bottom:20px}
+
+/* chat scene */
+#chat{display:grid;grid-template-columns:400px 1fr;gap:36px;padding:62px 56px 80px}
+.phone{height:100%;border-radius:40px;background:#fff;box-shadow:0 0 0 8px #1f1b3d12,0 24px 60px rgba(60,40,140,.22);overflow:hidden;position:relative;display:flex;flex-direction:column;background:linear-gradient(165deg,#ece7ff,#f4f2fb 45%,#eef6f9)}
+.ph-head{display:flex;align-items:center;gap:12px;padding:20px 18px 14px;border-bottom:1px solid rgba(120,110,170,.12)}
+.mini-orb{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bff4f8,#38c3d3 35%,#6d5ce6 80%);box-shadow:0 0 18px rgba(56,195,211,.5);flex-shrink:0;transition:transform .3s}
+.mini-orb.talk{animation:orb .6s ease-in-out infinite}
+.ph-head h3{font-size:16px;font-weight:800}
+.ph-head p{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.live{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+#msgs{flex:1;overflow:hidden;padding:14px 14px 0;display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
+.msg{max-width:84%;padding:11px 14px;border-radius:18px;font-size:14px;line-height:1.85;animation:pop .35s ease;position:relative}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.m-ai{background:rgba(255,255,255,.92);border:1px solid #fff;margin-left:auto;border-top-right-radius:6px}
+.m-pt{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;margin-right:auto;border-top-left-radius:6px}
+.who{font-size:11px;font-weight:800;margin-bottom:2px;opacity:.75}
+.m-ai .who{color:var(--ai);opacity:1}
+.vwave{display:flex;gap:3px;align-items:center;height:26px}
+.vwave i{width:3px;border-radius:3px;background:#fff;animation:wv .8s ease-in-out infinite}
+@keyframes wv{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+.dots{display:inline-flex;gap:4px;padding:4px 2px}
+.dots i{width:7px;height:7px;border-radius:50%;background:#aaa6c4;animation:dt 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dt{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.ph-bottom{padding:14px;display:flex;align-items:center;gap:12px}
+.micbar{flex:1;height:54px;border-radius:18px;background:#fff;display:flex;align-items:center;gap:10px;padding:0 16px;font-size:13px;color:var(--muted)}
+.micbtn{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;box-shadow:0 8px 18px rgba(109,92,230,.38);position:relative}
+.micbtn.rec::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid rgba(217,67,79,.5);animation:ring 1.2s ease-out infinite}
+.micbtn.rec{background:linear-gradient(135deg,#ef6b75,var(--bad))}
+.micbar .vwave i{background:var(--p2)}
+.consent{font-size:11px;color:var(--muted);text-align:center;padding:0 14px 14px;display:flex;gap:5px;justify-content:center;align-items:center}
+
+/* analysis panel */
+.panel{display:flex;flex-direction:column;gap:14px;height:100%}
+.p-top{display:flex;align-items:center;justify-content:space-between}
+.p-top h2{font-size:24px;font-weight:900}
+.p-top p{font-size:13px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;min-height:0}
+.box{padding:16px 18px;position:relative;transition:box-shadow .4s,transform .4s}
+.box.flash{box-shadow:0 0 0 3px rgba(56,195,211,.7),0 12px 34px rgba(29,143,160,.25);transform:translateY(-2px)}
+.box h4{font-size:13px;color:var(--muted);font-weight:700;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.box .val{font-size:16px;font-weight:800;line-height:1.8;min-height:28px}
+.ph{color:#c2bfd6;font-weight:500;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{font-size:13px;font-weight:700;padding:6px 12px;border-radius:12px;background:#fff;border:1px solid #ece9fb;animation:pop .35s}
+.vitals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.vt{background:#fff;border-radius:14px;padding:10px;text-align:center}
+.vt p{font-size:11px;color:var(--muted)}
+.vt b{font-size:22px;font-weight:900;display:block}
+.vt span{font-size:11px;font-weight:700}
+.risk{height:12px;border-radius:9px;background:linear-gradient(270deg,#2e8b57,#e3a33c,#d9434f);position:relative;margin:14px 0 6px}
+.risk i{position:absolute;top:-6px;width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid var(--p2);right:0;transform:translateX(50%);transition:right 1.6s cubic-bezier(.3,.9,.3,1)}
+.risk-l{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.dx{display:flex;gap:9px;padding:5px 0;font-size:14px;animation:pop .35s}
+.dx b{display:block}.dx small{color:var(--muted);font-size:12px}
+.dx .bul{width:8px;height:8px;border-radius:50%;background:var(--p2);margin-top:9px;flex-shrink:0}
+.src{font-size:10.5px;color:var(--ai);font-weight:600}
+.send-card{position:absolute;z-index:40;padding:18px 20px;width:360px;transition:all 1.1s cubic-bezier(.6,0,.3,1);opacity:0}
+.send-card h4{font-size:15px;font-weight:900;margin-bottom:6px}
+.send-card p{font-size:12.5px;color:var(--muted);line-height:1.8}
+
+/* dashboard */
+#dash{display:grid;grid-template-columns:220px 1fr;gap:0;padding-top:46px}
+.side{background:rgba(255,255,255,.5);border-left:1px solid #fff;padding:24px 18px;display:flex;flex-direction:column;gap:6px}
+.side .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:16px;margin-bottom:22px}
+.side .logo .mini-orb{width:36px;height:36px}
+.side a{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;font-size:14px;color:var(--muted);text-decoration:none}
+.side a.on{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;font-weight:700;box-shadow:0 8px 18px rgba(109,92,230,.3)}
+.side svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.main{padding:22px 34px 80px;display:flex;flex-direction:column;gap:18px;position:relative}
+.d-top{display:flex;justify-content:space-between;align-items:center}
+.d-top h2{font-size:26px;font-weight:900}
+.d-top p{font-size:13px;color:var(--muted)}
+.bell{width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;position:relative;box-shadow:0 8px 20px rgba(80,60,170,.1)}
+.bell svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:1.8}
+.bell .n{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;border-radius:99px;background:var(--bad);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;border:2px solid #fff;transform:scale(0);transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.bell.ring{animation:shake .6s 2}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{padding:16px 18px}
+.kpi p{font-size:12.5px;color:var(--muted)}
+.kpi b{font-size:34px;font-weight:900;display:block;margin-top:2px;transition:color .3s}
+.kpi b.bump{color:var(--p2);animation:bump .6s}
+@keyframes bump{40%{transform:scale(1.25)}}
+.kpi.hero{background:linear-gradient(140deg,#9a8bff,#5d4bd6);color:#fff;border:0}
+.kpi.hero p{color:rgba(255,255,255,.85)}
+.queue{padding:18px 20px;flex:1}
+.queue h3{font-size:17px;font-weight:900;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.row{display:grid;grid-template-columns:2.2fr 2.2fr 1.2fr 1.3fr;align-items:center;gap:12px;padding:12px 10px;border-bottom:1px solid rgba(120,110,170,.1);font-size:14px;border-radius:12px;transition:background .6s}
+.row.head{font-size:12px;color:var(--muted);padding-top:4px;padding-bottom:8px}
+.row .pt{display:flex;align-items:center;gap:10px}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex-shrink:0}
+.row.new{animation:slideIn .8s cubic-bezier(.2,.9,.3,1.1);background:rgba(56,195,211,.16)}
+@keyframes slideIn{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 16px;border-radius:12px;font-size:13px;font-weight:700;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;font-family:inherit;border:0;transition:transform .15s}
+.btn.press{transform:scale(.92)}
+.btn.ok{background:var(--ok)}
+.btn.ghost{background:#fff;color:var(--p2)}
+.toast{position:absolute;top:18px;left:34px;z-index:30;width:380px;padding:14px 16px;display:flex;gap:12px;align-items:center;transform:translateY(-260%);opacity:0;transition:transform .6s cubic-bezier(.3,1.3,.5,1),opacity .4s}
+.toast.show{transform:none;opacity:1}
+.toast b{font-size:14px}.toast p{font-size:12px;color:var(--muted)}
+.modal-bg{position:absolute;inset:0;background:rgba(20,22,50,.28);backdrop-filter:blur(3px);opacity:0;transition:opacity .5s;z-index:35;pointer-events:none}
+.modal-bg.on{opacity:1}
+.modal{position:absolute;z-index:36;left:50%;top:52%;width:640px;transform:translate(-50%,-46%) scale(.94);opacity:0;transition:all .5s cubic-bezier(.3,1.2,.5,1);padding:24px 26px;background:rgba(255,255,255,.95)}
+.modal.on{opacity:1;transform:translate(-50%,-50%)}
+.modal h3{font-size:20px;font-weight:900}
+.modal .sec{margin-top:12px}
+.modal .sec h5{font-size:12px;color:var(--muted);margin-bottom:4px}
+.modal .sec p{font-size:14.5px;line-height:1.9}
+.m-actions{display:flex;gap:10px;margin-top:18px}
+.m-actions .btn{height:46px;flex:1;font-size:15px}
+.shield{display:flex;gap:8px;align-items:center;background:var(--aiBg);color:#14707e;padding:10px 12px;border-radius:12px;font-size:12.5px;margin-top:12px}
+
+/* cursor */
+#cursor{position:absolute;z-index:60;width:26px;height:26px;left:640px;top:400px;transition:left .9s cubic-bezier(.5,0,.3,1),top .9s cubic-bezier(.5,0,.3,1),opacity .3s;opacity:0;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.3))}
+#cursor.click::after{content:"";position:absolute;left:-12px;top:-12px;width:30px;height:30px;border-radius:50%;border:3px solid var(--p2);animation:ring .5s ease-out}
+
+/* controls */
+#ctrl{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:100;opacity:.35;transition:opacity .3s}
+#ctrl:hover{opacity:1}
+#ctrl button,#ctrl a{font-family:inherit;font-size:13px;border:0;background:rgba(255,255,255,.92);color:var(--ink);padding:8px 14px;border-radius:10px;cursor:pointer;text-decoration:none}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div class="blob" style="width:420px;height:420px;background:#c5baff;top:-120px;right:-80px"></div>
+  <div class="blob" style="width:380px;height:380px;background:#bfe9f1;bottom:-140px;left:-60px"></div>
+  <div class="blob" style="width:300px;height:300px;background:#f6c3dc;bottom:-80px;right:30%"></div>
+
+  <div id="chapters">
+    <div data-c="0"><i><b></b></i>۱. بیمار صحبت می‌کند</div>
+    <div data-c="1"><i><b></b></i>۲. هوش مصنوعی می‌پرسد و ثبت می‌کند</div>
+    <div data-c="2"><i><b></b></i>۳. تحلیل و جمع‌بندی</div>
+    <div data-c="3"><i><b></b></i>۴. ارسال به داشبورد پزشک</div>
+  </div>
+
+  <!-- INTRO -->
+  <section class="scene" id="intro"><div class="center">
+    <div class="orb"></div>
+    <div class="badge">شبیه‌سازی · پذیرش هوشمند پیش از ویزیت</div>
+    <h1>ویزیت با <span>هوش مصنوعی</span></h1>
+    <p>بیمار حرف می‌زند، هوش مصنوعی می‌پرسد، و خلاصه روی داشبورد پزشک می‌نشیند</p>
+  </div></section>
+
+  <!-- CHAT -->
+  <section class="scene" id="chat">
+    <div class="phone">
+      <div class="ph-head"><div class="mini-orb" id="aiOrb"></div><div><h3>دستیار هوشمند پذیرش</h3><p><i class="live"></i> کلینیک دکتر ره نگاشت</p></div></div>
+      <div id="msgs"></div>
+      <div class="ph-bottom"><div class="micbar" id="micbar">برای صحبت دکمه را نگه دارید</div><div class="micbtn" id="micbtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div></div>
+      <div class="consent">🔒 با رضایت بیمار · صدا پس از تبدیل به متن حذف می‌شود</div>
+    </div>
+    <div class="panel">
+      <div class="p-top"><div><h2>تحلیل زنده‌ی هوش مصنوعی</h2><p>پرونده‌ی پیش از ویزیت · علی رضایی، ۴۶ ساله</p></div><span class="tag t-ai" id="aiState">در انتظار شروع…</span></div>
+      <div class="grid2">
+        <div class="glass box" id="bCC"><h4>شکایت اصلی <span class="src" id="sCC"></span></h4><div class="val" id="vCC"><span class="ph">در انتظار گفت‌وگو…</span></div></div>
+        <div class="glass box" id="bSx"><h4>علائم استخراج‌شده <span class="src" id="sSx"></span></h4><div class="chips" id="vSx"><span class="ph">—</span></div></div>
+        <div class="glass box" id="bVt"><h4>شاخص‌های حیاتی <span class="src">دستگاه‌های متصل</span></h4>
+          <div class="vitals"><div class="vt"><p>فشار خون</p><b id="vBP">—</b><span id="dBP"></span></div><div class="vt"><p>وزن (کیلو)</p><b id="vW">—</b><span id="dW"></span></div><div class="vt"><p>دور شکم</p><b id="vWa">—</b><span id="dWa"></span></div></div></div>
+        <div class="glass box" id="bHx"><h4>سابقه و ریسک <span class="src" id="sHx"></span></h4><div class="chips" id="vHx"><span class="ph">—</span></div>
+          <div class="risk"><i id="riskDot"></i></div><div class="risk-l"><span>کم</span><span>متوسط</span><span>بالا</span></div></div>
+        <div class="glass box" id="bDx" style="grid-column:1 / -1"><h4>جمع‌بندی برای پزشک <span class="tag t-ai">پیشنهاد AI · نیاز به تأیید پزشک</span></h4><div id="vDx"><span class="ph">پس از پایان گفت‌وگو تکمیل می‌شود</span></div></div>
+      </div>
+    </div>
+    <div class="glass send-card" id="sendCard"><div style="display:flex;justify-content:space-between;align-items:center"><h4>خلاصه‌ی پیش از ویزیت – علی رضایی</h4><span class="tag t-warn">ریسک متوسط‌–بالا</span></div><p>خستگی ۳ ماهه، خروپف، شب‌ادراری · فشار ۱۴۲/۹۲ · سابقه‌ی خانوادگی دیابت</p></div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section class="scene" id="dash">
+    <aside class="side">
+      <div class="logo"><div class="mini-orb"></div>دکتر ره نگاشت</div>
+      <a class="on"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>داشبورد</a>
+      <a><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/></svg>بیماران</a>
+      <a><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/></svg>ویزیت</a>
+      <a><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 5-7"/></svg>گزارش‌ها</a>
+    </aside>
+    <div class="main">
+      <div class="glass toast" id="toast"><div class="mini-orb" style="width:40px;height:40px"></div><div><b>خلاصه‌ی جدید از دستیار پذیرش</b><p>علی رضایی · ریسک متوسط‌–بالا · همین حالا</p></div></div>
+      <div class="d-top"><div><p>صبح بخیر،</p><h2>دکتر ره نگاشت</h2></div><div class="bell" id="bell"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg><span class="n" id="bellN">۱</span></div></div>
+      <div class="kpis">
+        <div class="glass kpi hero"><p>ویزیت‌های امروز</p><b id="k1">۱۲ از ۱۸</b></div>
+        <div class="glass kpi"><p>خلاصه‌های منتظر تأیید</p><b id="k2">۳</b></div>
+        <div class="glass kpi"><p>بیماران پرخطر</p><b id="k3">۲</b></div>
+        <div class="glass kpi"><p>زمان صرفه‌جویی‌شده امروز</p><b id="k4">۸۴ دقیقه</b></div>
+      </div>
+      <div class="glass queue">
+        <h3>صف بررسی پیش از ویزیت <span class="tag t-p" id="qCount">۳ مورد</span></h3>
+        <div class="row head"><span>بیمار</span><span>خلاصه‌ی AI</span><span>ریسک</span><span>اقدام</span></div>
+        <div id="qList">
+          <div class="row"><div class="pt"><div class="av" style="background:#1f5f6b">ک</div><div><b>کامران کریمی</b><div style="font-size:12px;color:var(--muted)">۵۲ ساله · ۱۵:۴۰</div></div></div><span>پیگیری فشار خون؛ ۳ هفته بدون ثبت</span><span class="tag t-warn">متوسط</span><span><span class="btn ghost">بررسی</span></span></div>
+          <div class="row"><div class="pt"><div class="av" style="background:#6d5ce6">س</div><div><b>سارا احمدی</b><div style="font-size:12px;color:var(--muted)">۲۹ ساله · ۱۶:۰۰</div></div></div><span>روند کاهش وزن مطلوب</span><span class="tag t-ok">کم</span><span><span class="btn ghost">بررسی</span></span></div>
+          <div class="row"><div class="pt"><div class="av" style="background:#8a5a12">ح</div><div><b>حسین نوری</b><div style="font-size:12px;color:var(--muted)">۶۱ ساله · ۱۶:۳۰</div></div></div><span>قند کنترل‌شده؛ تمرکز بر خواب</span><span class="tag t-ok">کم</span><span><span class="btn ghost">بررسی</span></span></div>
+        </div>
+      </div>
+      <div class="modal-bg" id="mbg"></div>
+      <div class="glass modal" id="modal">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h3>خلاصه‌ی پیش از ویزیت · علی رضایی</h3><span class="tag t-ai">تهیه‌شده با AI</span></div>
+        <div class="sec"><h5>شکایت اصلی</h5><p>خستگی و خواب‌آلودگی روزانه از حدود ۳ ماه پیش؛ خروپف و شب‌ادراری.</p></div>
+        <div class="sec"><h5>شاخص‌ها</h5><p>فشار خون <b style="color:var(--bad)">۱۴۲/۹۲ ↑</b> · وزن <b style="color:var(--bad)">۹۸ ↑</b> · دور شکم <b style="color:var(--bad)">۱۰۴ ↑</b> · سابقه‌ی خانوادگی دیابت</p></div>
+        <div class="sec"><h5>موارد پیشنهادی برای بررسی</h5><p>سندرم متابولیک · پیش‌دیابت/دیابت نوع ۲ · آپنه‌ی انسدادی خواب<br>آزمایش پیشنهادی: قند ناشتا، HbA1c، پروفایل چربی</p></div>
+        <div class="shield">🛡 هیچ موردی بدون تأیید شما در پرونده ثبت نمی‌شود.</div>
+        <div class="m-actions"><span class="btn ghost">ویرایش</span><span class="btn" id="approve">تأیید و ثبت در پرونده</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OUTRO -->
+  <section class="scene" id="outro"><div class="center">
+    <svg class="tri" viewBox="0 0 100 100"><path d="M50 8 94 88H6z" fill="none" stroke="#1fb5c4" stroke-width="7" stroke-linejoin="round"/><text x="50" y="74" text-anchor="middle" font-size="38" font-weight="900" fill="#fff" font-family="Vazirmatn,Tahoma">R</text></svg>
+    <div class="badge" style="background:rgba(31,181,196,.18);color:#7fe3ec">از گفت‌وگو تا داشبورد در کمتر از یک دقیقه</div>
+    <h1>Future is now</h1>
+    <h2>پلتفرم سلامت هوشمند · گروه مشاوره مارکتینگ رهنگاشت</h2>
+    <div class="links"><a class="pri" href="./" target="_top">امتحان نسخه‌ی نمایشی</a><a href="https://products.rahnegasht.com/#home" target="_blank" rel="noopener">محصولات رهنگاشت</a></div>
+  </div></section>
+
+  <svg id="cursor" viewBox="0 0 24 24"><path d="M4 2l16 9-7 2-3 7z" fill="#1f1b3d" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+  <div id="caption"></div>
+</div></div>
+
+<div id="ctrl"><button id="bPlay">⏸ توقف</button><button id="bRestart">↺ از اول</button><button id="bSpeed">سرعت ۱×</button><a href="./">بازگشت به اپ</a></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const stage=$("#stage");
+const FA="۰۱۲۳۴۵۶۷۸۹", fa=v=>String(v).replace(/\d/g,d=>FA[d]);
+let paused=false, speed=1, runId=0;
+
+/* fit 1280x720 to window */
+function fit(){const s=Math.min(innerWidth/1300,innerHeight/740);stage.style.transform=`scale(${s})`;}
+addEventListener("resize",fit);fit();
+
+/* pausable timing */
+function wait(ms){return new Promise((res,rej)=>{const id=runId;let last=performance.now(),acc=0;
+  (function f(now){if(id!==runId)return rej("abort");acc+=paused?0:(now-last)*speed;last=now;acc>=ms?res():requestAnimationFrame(f);})(last);});}
+async function type(el,text,cps=26){el.textContent="";for(const ch of text){el.textContent+=ch;await wait(1000/cps);}}
+function scene(id){document.querySelectorAll(".scene").forEach(s=>s.classList.toggle("on",s.id===id));$("#chapters").classList.toggle("dark",id==="outro");}
+function chapter(n){document.querySelectorAll("#chapters div").forEach((d,i)=>{d.classList.toggle("on",i===n);d.querySelector("b").style.width=i<n?"100%":i===n?"50%":"0";});}
+function cap(t){$("#caption").textContent=t||"";}
+function flash(id){const b=$(id);b.classList.add("flash");setTimeout(()=>b.classList.remove("flash"),1300);}
+const wave=(n,h)=>`<div class="vwave">${Array.from({length:n},(_,i)=>`<i style="height:${h||8+Math.round(Math.abs(Math.sin(i*1.9))*18)}px;animation-delay:${(i%6)*.1}s"></i>`).join("")}</div>`;
+const msgs=$("#msgs");
+function addMsg(cls,html){const d=document.createElement("div");d.className="msg "+cls;d.innerHTML=html;msgs.appendChild(d);while(msgs.children.length>5)msgs.removeChild(msgs.firstChild);return d;}
+
+async function aiSay(text){
+  $("#aiOrb").classList.add("talk");$("#aiState").textContent="هوش مصنوعی در حال پاسخ…";
+  const m=addMsg("m-ai",`<div class="who">دستیار هوشمند</div><div class="dots"><i></i><i></i><i></i></div>`);
+  await wait(1100);
+  m.innerHTML=`<div class="who">دستیار هوشمند</div><span></span>`;
+  await type(m.querySelector("span"),text,34);
+  $("#aiOrb").classList.remove("talk");
+}
+async function patientSay(text){
+  $("#micbtn").classList.add("rec");$("#micbar").innerHTML=wave(22)+`<span style="margin-inline-start:auto;color:var(--bad);font-weight:700">در حال شنیدن…</span>`;
+  $("#aiState").textContent="در حال شنیدن صدای بیمار…";
+  const m=addMsg("m-pt",`<div class="who">علی رضایی · پیام صوتی</div>${wave(26)}`);
+  await wait(1700);
+  $("#micbtn").classList.remove("rec");$("#micbar").textContent="تبدیل گفتار به متن…";
+  m.innerHTML=`<div class="who">علی رضایی · 🎙 تبدیل‌شده به متن</div><span></span>`;
+  await type(m.querySelector("span"),text,30);
+  $("#micbar").textContent="برای صحبت دکمه را نگه دارید";
+  $("#aiState").textContent="در حال استخراج اطلاعات…";
+  await wait(500);
+}
+function chips(el,list,cls=""){if(el.querySelector(".ph"))el.innerHTML="";list.forEach((t,i)=>setTimeout(()=>el.insertAdjacentHTML("beforeend",`<span class="chip ${cls}">${t}</span>`),i*260/speed));}
+async function count(el,from,to,ms,fmt=v=>fa(v)){const st=performance.now();const steps=20;for(let i=1;i<=steps;i++){await wait(ms/steps);el.textContent=fmt(Math.round(from+(to-from)*i/steps));}}
+function cursorTo(sel,click){const c=$("#cursor"),el=$(sel),s=stage.getBoundingClientRect(),r=el.getBoundingClientRect(),k=s.width/1280;
+  c.style.opacity=1;c.style.left=((r.left-s.left+r.width/2)/k-4)+"px";c.style.top=((r.top-s.top+r.height/2)/k-2)+"px";}
+async function click(sel){$("#cursor").classList.remove("click");void $("#cursor").offsetWidth;$("#cursor").classList.add("click");const b=$(sel);b.classList.add("press");await wait(180);b.classList.remove("press");}
+
+function reset(){
+  msgs.innerHTML="";
+  $("#vCC").innerHTML='<span class="ph">در انتظار گفت‌وگو…</span>';$("#vSx").innerHTML='<span class="ph">—</span>';$("#vHx").innerHTML='<span class="ph">—</span>';
+  $("#vDx").innerHTML='<span class="ph">پس از پایان گفت‌وگو تکمیل می‌شود</span>';
+  ["#sCC","#sSx","#sHx"].forEach(s=>$(s).textContent="");
+  ["#vBP","#vW","#vWa"].forEach(s=>$(s).textContent="—");["#dBP","#dW","#dWa"].forEach(s=>$(s).textContent="");
+  $("#riskDot").style.transition="none";$("#riskDot").style.right="0%";void $("#riskDot").offsetWidth;$("#riskDot").style.transition="";
+  $("#aiState").textContent="در انتظار شروع…";
+  const sc=$("#sendCard");sc.style.transition="none";sc.style.opacity=0;sc.style.left="";sc.style.top="";sc.style.transform="";void sc.offsetWidth;sc.style.transition="";
+  $("#k1").textContent="۱۲ از ۱۸";$("#k2").textContent="۳";$("#k3").textContent="۲";$("#k4").textContent="۸۴ دقیقه";
+  $("#qCount").textContent="۳ مورد";$("#bellN").style.transform="scale(0)";
+  document.querySelectorAll("#qList .row.new").forEach(r=>r.remove());
+  $("#toast").classList.remove("show");$("#mbg").classList.remove("on");$("#modal").classList.remove("on");
+  $("#approve").className="btn";$("#approve").textContent="تأیید و ثبت در پرونده";
+  $("#cursor").style.opacity=0;cap("");
+}
+
+async function run(){
+  reset();
+  // intro
+  chapter(-1);scene("intro");await wait(3200);
+  // chat
+  scene("chat");chapter(0);await wait(900);
+  cap("دستیار هوشمند، پیش از ویزیت با بیمار صحبت می‌کند");
+  await aiSay("سلام علی آقا 👋 قبل از ویزیت با دکتر ره نگاشت چند سؤال کوتاه دارم. این روزها چه چیزی بیشتر اذیتتان می‌کند؟");
+  cap("بیمار با صدای خودش جواب می‌دهد؛ گفتار همزمان به متن تبدیل می‌شود");
+  await patientSay("حدود سه ماهه خیلی خسته‌ام. صبح‌ها که بیدار می‌شم انگار اصلاً نخوابیدم.");
+  $("#vCC").innerHTML="";$("#sCC").textContent="از پیام ۲";flash("#bCC");
+  await type($("#vCC"),"خستگی و خواب‌آلودگی روزانه از ۳ ماه پیش",40);
+  chips($("#vSx"),["خستگی مزمن","خواب غیرترمیمی"]);$("#sSx").textContent="از پیام ۲";flash("#bSx");
+  await wait(900);
+
+  chapter(1);cap("هوش مصنوعی سؤال تکمیلی هوشمند می‌پرسد");
+  await aiSay("ممنون که گفتید. شب‌ها چند ساعت می‌خوابید؟ خروپف یا بیدار شدن شبانه هم دارید؟");
+  await patientSay("حدود شش ساعت. خانمم می‌گه خروپفم بیشتر شده. شب‌ها هم یکی دو بار برای دستشویی بیدار می‌شم.");
+  chips($("#vSx"),["خروپف","شب‌ادراری","خواب ۶ ساعت"]);$("#sSx").textContent="از پیام ۴";flash("#bSx");
+  await wait(1100);
+  cap("داده‌های دستگاه‌های متصل (فشارسنج و ترازو) هم خوانده می‌شود");
+  await aiSay("فشار و وزن امروزتان را از دستگاه‌های متصل خواندم: فشار ۱۴۲ روی ۹۲ و وزن ۹۸ کیلو. در خانواده سابقه‌ی دیابت هست؟");
+  flash("#bVt");
+  count($("#vW"),90,98,900);$("#vBP").textContent="۱۴۲/۹۲";
+  await count($("#vWa"),95,104,900);
+  $("#dBP").innerHTML='<span style="color:var(--bad)">↑ بالاتر از هدف</span>';$("#dW").innerHTML='<span style="color:var(--bad)">↑ ۲ کیلو</span>';$("#dWa").innerHTML='<span style="color:var(--bad)">↑ ۳ سانت</span>';
+  await patientSay("بله، پدرم و عموم هر دو دیابت دارن.");
+  chips($("#vHx"),["سابقه‌ی خانوادگی دیابت","اضافه‌وزن"]);$("#sHx").textContent="از پیام ۶";flash("#bHx");
+  $("#riskDot").style.right="72%";
+  await wait(1600);
+
+  chapter(2);cap("هوش مصنوعی همه‌چیز را جمع‌بندی می‌کند — تصمیم نهایی با پزشک است");
+  $("#aiState").textContent="در حال جمع‌بندی…";
+  await aiSay("همه‌چیز را ثبت کردم ✅ خلاصه برای دکتر ره نگاشت ارسال شد تا قبل از ویزیت بررسی کنند. ساعت ۱۷:۳۰ منتظرتان هستیم.");
+  flash("#bDx");$("#vDx").innerHTML="";
+  const dx=[["سندرم متابولیک","دور شکم، فشار و وزن بالاتر از آستانه"],["پیش‌دیابت / دیابت نوع ۲","شب‌ادراری + سابقه‌ی خانوادگی"],["آپنه‌ی انسدادی خواب","خروپف و خواب‌آلودگی روزانه"]];
+  for(const [a,b] of dx){$("#vDx").insertAdjacentHTML("beforeend",`<div class="dx"><span class="bul"></span><div><b>${a}</b><small>${b}</small></div></div>`);await wait(650);}
+  $("#aiState").textContent="✓ آماده‌ی ارسال";$("#aiState").className="tag t-ok";
+  await wait(1500);
+
+  // fly card
+  chapter(3);cap("خلاصه‌ی ساختاریافته به داشبورد پزشک ارسال می‌شود");
+  const sc=$("#sendCard");sc.style.left="470px";sc.style.top="560px";sc.style.opacity=1;sc.style.transform="scale(1)";
+  await wait(900);
+  sc.style.left="60px";sc.style.top="-160px";sc.style.transform="scale(.6) rotate(-6deg)";sc.style.opacity=0;
+  await wait(700);
+  $("#aiState").className="tag t-ai";
+
+  // dashboard
+  scene("dash");await wait(1000);
+  $("#bell").classList.add("ring");$("#bellN").style.transform="scale(1)";$("#toast").classList.add("show");
+  cap("اعلان فوری برای پزشک");
+  await wait(1600);
+  $("#toast").classList.remove("show");$("#bell").classList.remove("ring");
+  const row=document.createElement("div");row.className="row new";
+  row.innerHTML=`<div class="pt"><div class="av" style="background:#5b3b2e">ع</div><div><b>علی رضایی</b><div style="font-size:12px;color:var(--muted)">۴۶ ساله · ۱۷:۳۰ · همین حالا</div></div></div><span>خستگی ۳ ماهه، خروپف، فشار ۱۴۲/۹۲؛ بررسی سندرم متابولیک</span><span class="tag t-bad">متوسط–بالا</span><span><span class="btn" id="reviewBtn">بررسی</span></span>`;
+  $("#qList").prepend(row);
+  cap("بیمار در صدر صف بررسی قرار می‌گیرد و شاخص‌ها به‌روز می‌شوند");
+  await wait(700);
+  const k2=$("#k2");k2.textContent="۴";k2.classList.add("bump");$("#qCount").textContent="۴ مورد";
+  await wait(500);const k3=$("#k3");k3.textContent="۳";k3.classList.add("bump");
+  await wait(500);const k4=$("#k4");await count(k4,84,96,700,v=>fa(v)+" دقیقه");k4.classList.add("bump");
+  setTimeout(()=>[k2,k3,k4].forEach(k=>k.classList.remove("bump")),800);
+  await wait(900);
+
+  cap("پزشک خلاصه را باز می‌کند");
+  cursorTo("#reviewBtn");await wait(1100);await click("#reviewBtn");
+  $("#mbg").classList.add("on");$("#modal").classList.add("on");
+  await wait(2800);
+  cap("و با یک کلیک تأیید و در پرونده ثبت می‌کند");
+  cursorTo("#approve");await wait(1100);await click("#approve");
+  $("#approve").className="btn ok";$("#approve").textContent="✓ در پرونده ثبت شد";
+  await wait(1400);
+  $("#mbg").classList.remove("on");$("#modal").classList.remove("on");$("#cursor").style.opacity=0;
+  row.querySelector(".tag").outerHTML='<span class="tag t-ok">✓ تأییدشده</span>';
+  row.querySelector("#reviewBtn").outerHTML='<span class="btn ok">در پرونده</span>';
+  k2.textContent="۳";k2.classList.add("bump");$("#qCount").textContent="۳ مورد در انتظار";
+  document.querySelectorAll("#chapters b").forEach(b=>b.style.width="100%");
+  cap("از صدای بیمار تا پرونده‌ی تأییدشده — بدون تایپ حتی یک کلمه");
+  await wait(2800);
+  k2.classList.remove("bump");cap("");
+  scene("outro");await wait(6500);
+  run().catch(()=>{});
+}
+
+$("#bPlay").onclick=()=>{paused=!paused;stage.classList.toggle("paused",paused);$("#bPlay").textContent=paused?"▶ ادامه":"⏸ توقف";};
+$("#bRestart").onclick=()=>{runId++;paused=false;stage.classList.remove("paused");$("#bPlay").textContent="⏸ توقف";run().catch(()=>{});};
+const SP=[1,1.5,2,0.75];$("#bSpeed").onclick=()=>{speed=SP[(SP.indexOf(speed)+1)%SP.length];$("#bSpeed").textContent="سرعت "+fa(speed).replace(".","٫")+"×";};
+addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();$("#bPlay").click();}});
+run().catch(()=>{});
+})();
+</script>
+</body>
+</html>
