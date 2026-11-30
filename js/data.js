@@ -1,6 +1,6 @@
 /* داده‌های نمونه – همه ساختگی */
 window.SEED = {
-  doctor: { name: "دکتر اربابی", title: "متخصص طب سبک زندگی", initial: "ا", today: "یکشنبه ۲ آذر" },
+  doctor: { name: "دکتر ره نگاشت", title: "متخصص طب سبک زندگی", initial: "ر", today: "یکشنبه ۲ آذر" },
   todayStats: { done: 12, total: 18, pendingSummaries: 3 },
   months: ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر"],
   patients: [

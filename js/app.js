@@ -118,8 +118,9 @@ function moreMenu(r){
   sheet(`<h3>گزینه‌ها</h3>
     <div class="list glass" style="padding:0 14px">
       <a class="li" href="#/${r==="d"?"p":"d"}/home">${ic("users")}<div class="grow"><h4>رفتن به نمای ${r==="d"?"بیمار":"پزشک"}</h4></div></a>
+      <a class="li" href="https://products.rahnegasht.com/#home" target="_blank" rel="noopener">${ic("spark")}<div class="grow"><h4>محصولات رهنگاشت</h4><p>products.rahnegasht.com</p></div></a>
       <a class="li" id="mReset">${ic("logout")}<div class="grow"><h4>بازنشانی داده‌های نمونه</h4></div></a>
-    </div>`, s => { s.querySelector("#mReset").onclick = () => $("#resetBtn").click(); s.querySelectorAll("a[href]").forEach(a => a.onclick = closeSheet); });
+    </div>`, s => { s.querySelector("#mReset").onclick = () => $("#resetBtn").click(); s.querySelectorAll("a[href^='#']").forEach(a => a.onclick = closeSheet); });
 }
 
 /* ---------- charts ---------- */
@@ -496,20 +497,20 @@ function bpSheet(after){
 /* coach chat */
 const RED = ["قفسه سینه","قفسه‌ی سینه","درد سینه","تنگی نفس","نفسم","بی‌حسی","غش","بیهوش","سردرد شدید","خونریزی"];
 function reply(t){
-  if (RED.some(k => t.includes(k))) return { alert:true, text:"این علامت ممکن است جدی باشد. لطفاً همین حالا با اورژانس یا مطب تماس بگیرید. این مورد برای دکتر اربابی هم ثبت شد." };
+  if (RED.some(k => t.includes(k))) return { alert:true, text:"این علامت ممکن است جدی باشد. لطفاً همین حالا با اورژانس یا مطب تماس بگیرید. این مورد برای دکتر ره نگاشت هم ثبت شد." };
   if (/فشار/.test(t)) return { text:"عالی! برای ثبت فشار روی دکمه‌ی «ثبت فشار خون» بزنید. بهتر است صبح، قبل از قهوه و بعد از ۵ دقیقه استراحت اندازه بگیرید.", bp:true };
-  if (/سردرد/.test(t)) return { text:"ممنون که گفتید. سردرد صبحگاهی را برای دکتر اربابی در پرونده ثبت کردم. لطفاً همین حالا فشارتان را اندازه بگیرید.", bp:true };
+  if (/سردرد/.test(t)) return { text:"ممنون که گفتید. سردرد صبحگاهی را برای دکتر ره نگاشت در پرونده ثبت کردم. لطفاً همین حالا فشارتان را اندازه بگیرید.", bp:true };
   if (/بهتر/.test(t)) return { text:"خیلی خوشحالم! اگر دوباره تکرار شد حتماً به من بگویید. یادتان نرود امروز ۲۰ دقیقه پیاده‌روی بعد از ناهار." };
   if (/خواب|خسته/.test(t)) return { text:"برای خواب بهتر: امشب نمایشگرها را ساعت ۲۲:۳۰ خاموش کنید و بعد از ساعت ۴ عصر کافئین نخورید. می‌خواهید یادآوری تنظیم کنم؟" };
   if (/غذا|شام|ناهار|صبحانه|خوردم|رژیم/.test(t)) return { text:"پیشنهاد امروز: نصف بشقاب سبزی، یک‌چهارم پروتئین و یک‌چهارم برنج یا نان. شام را قبل از ساعت ۸ بخورید." };
   if (/پیاده|ورزش|قدم/.test(t)) return { text:"آفرین! پیاده‌روی بعد از غذا به کنترل قند کمک زیادی می‌کند. هدف این هفته: ۲۰ تا ۳۰ دقیقه در روز." };
-  if (/دارو|قرص|دوز/.test(t)) return { text:"من دارو تجویز یا دوز آن را تغییر نمی‌دهم. سؤال شما را برای دکتر اربابی می‌فرستم تا پاسخ دهند." };
+  if (/دارو|قرص|دوز/.test(t)) return { text:"من دارو تجویز یا دوز آن را تغییر نمی‌دهم. سؤال شما را برای دکتر ره نگاشت می‌فرستم تا پاسخ دهند." };
   return { text:"متوجه شدم. این را در یادداشت‌های شما برای ویزیت بعدی ثبت کردم. سؤال دیگری دارید؟" };
 }
 PT.coach = function(){
   nav.style.display = "none"; view.classList.add("has-dock");
   view.innerHTML = `<div class="top"><button class="icon-btn" data-back>${ic("back")}</button>
-    <div class="row grow" style="justify-content:flex-start;gap:10px"><div class="avatar" style="background:radial-gradient(circle at 30% 30%,#2b8fa0,#1d2c58)">${ic("spark",20)}</div><div><h2 style="font-size:17px;font-weight:800">مربی سلامت</h2><p class="tiny muted row" style="gap:4px"><i class="dotc" style="background:var(--ok);width:7px;height:7px"></i> زیر نظر دکتر اربابی</p></div></div>
+    <div class="row grow" style="justify-content:flex-start;gap:10px"><div class="avatar" style="background:radial-gradient(circle at 30% 30%,#2b8fa0,#1d2c58)">${ic("spark",20)}</div><div><h2 style="font-size:17px;font-weight:800">مربی سلامت</h2><p class="tiny muted row" style="gap:4px"><i class="dotc" style="background:var(--ok);width:7px;height:7px"></i> زیر نظر دکتر ره نگاشت</p></div></div>
     <button class="icon-btn" data-more>${ic("more")}</button></div>
   <div class="banner" style="background:rgba(255,255,255,.6);border-color:#fff;color:var(--ink)"><div class="bi" style="color:var(--ai)">${ic("shield",18)}</div><div class="small">مربی تشخیص نمی‌دهد و دارو تجویز نمی‌کند؛ موارد مهم به پزشک شما ارجاع می‌شود.</div></div>
   <div style="text-align:center;margin-bottom:12px"><span class="tag t-gray">امروز</span></div>
@@ -524,14 +525,14 @@ PT.coach = function(){
   const drawAll = () => {
     if (S.chat.length === 1) S.chat.push(
       { who:"me", text:"هنوز نه. راستش امروز صبح کمی سردرد داشتم.", time:"۰۸:۱۴" },
-      { who:"bot", text:"ممنون که گفتید. سردرد صبحگاهی را برای دکتر اربابی در پرونده ثبت کردم. لطفاً همین حالا فشارتان را اندازه بگیرید.", time:"۰۸:۱۴" },
+      { who:"bot", text:"ممنون که گفتید. سردرد صبحگاهی را برای دکتر ره نگاشت در پرونده ثبت کردم. لطفاً همین حالا فشارتان را اندازه بگیرید.", time:"۰۸:۱۴" },
       { who:"bot", alert:true, text:"اگر درد قفسه‌ی سینه، تنگی نفس یا سردرد ناگهانی و شدید دارید، منتظر نمانید.", time:"۰۸:۱۴" });
     chat.innerHTML = S.chat.map(bubble).join("");
     bindChat(); setTimeout(() => view.scrollTop = view.scrollHeight, 30);
   };
   const bindChat = () => {
     chat.querySelectorAll("[data-call]").forEach(b => b.onclick = () => toast(`تماس با ${b.dataset.call} (نمونه)`));
-    chat.querySelectorAll("[data-bpc]").forEach(b => b.onclick = () => bpSheet((sy,di) => { addMsg({ who:"me", text:`فشارم ${fa(sy)} روی ${fa(di)} بود.`, time:nowFa() }); botSay(sy >= 140 || di >= 90 ? { text:`ممنون. ${fa(sy)}/${fa(di)} کمی بالاتر از هدف است و برای دکتر اربابی علامت‌گذاری شد. فردا صبح دوباره اندازه بگیرید.` } : { text:`عالی! ${fa(sy)}/${fa(di)} در محدوده‌ی خوبی است. ثبت شد ✓` }); }));
+    chat.querySelectorAll("[data-bpc]").forEach(b => b.onclick = () => bpSheet((sy,di) => { addMsg({ who:"me", text:`فشارم ${fa(sy)} روی ${fa(di)} بود.`, time:nowFa() }); botSay(sy >= 140 || di >= 90 ? { text:`ممنون. ${fa(sy)}/${fa(di)} کمی بالاتر از هدف است و برای دکتر ره نگاشت علامت‌گذاری شد. فردا صبح دوباره اندازه بگیرید.` } : { text:`عالی! ${fa(sy)}/${fa(di)} در محدوده‌ی خوبی است. ثبت شد ✓` }); }));
   };
   const addMsg = m => { S.chat.push(m); save(); chat.insertAdjacentHTML("beforeend", bubble(m)); bindChat(); view.scrollTo({ top:view.scrollHeight, behavior:"smooth" }); };
   const botSay = r => {
@@ -541,7 +542,7 @@ PT.coach = function(){
   };
   const send = t => {
     t = (t || "").trim(); if (!t) return;
-    if (t === "ثبت فشار خون") return bpSheet((sy,di) => { addMsg({ who:"me", text:`فشارم ${fa(sy)} روی ${fa(di)} بود.`, time:nowFa() }); botSay(sy >= 140 || di >= 90 ? { text:`${fa(sy)}/${fa(di)} کمی بالاتر از هدف است و برای دکتر اربابی علامت‌گذاری شد.` } : { text:`عالی! ${fa(sy)}/${fa(di)} در محدوده‌ی خوبی است ✓` }); });
+    if (t === "ثبت فشار خون") return bpSheet((sy,di) => { addMsg({ who:"me", text:`فشارم ${fa(sy)} روی ${fa(di)} بود.`, time:nowFa() }); botSay(sy >= 140 || di >= 90 ? { text:`${fa(sy)}/${fa(di)} کمی بالاتر از هدف است و برای دکتر ره نگاشت علامت‌گذاری شد.` } : { text:`عالی! ${fa(sy)}/${fa(di)} در محدوده‌ی خوبی است ✓` }); });
     addMsg({ who:"me", text:t, time:nowFa() }); $("#cin").value = ""; botSay(reply(t));
   };
   drawAll();
@@ -556,7 +557,7 @@ PT.plan = function(){
   const pl = S.plan; let day = pl.today; let tab = "activity";
   const key = d => "plan-" + d;
   S.planDone = S.planDone || {};
-  view.innerHTML = `${topbar("برنامه‌ی هفتگی", "تنظیم‌شده توسط دکتر اربابی")}
+  view.innerHTML = `${topbar("برنامه‌ی هفتگی", "تنظیم‌شده توسط دکتر ره نگاشت")}
   <div class="glass card" style="padding:8px"><div class="row" style="gap:4px" id="days">${pl.days.map((d,i) => `<div class="day ${i===day?"on":""}" data-d="${i}">${d.slice(0,1)}<b>${fa(i+1)}</b></div>`).join("")}</div></div>
   <div class="seg" id="tabs">${Object.entries(pl.sections).map(([k,v]) => `<button data-t="${k}" class="${k===tab?"on":""}">${v.title}</button>`).join("")}</div>
   <div class="glass card" id="items"></div>
@@ -594,7 +595,8 @@ PT.profile = function(){
     <label class="check"><input type="checkbox"><span class="box"></span><span>استفاده‌ی ناشناس از داده‌ها برای پژوهش</span></label>
     <p class="tiny muted row" style="gap:6px;margin-top:6px">${ic("lock",14)} داده‌های شما رمزنگاری‌شده نگهداری می‌شوند.</p>
   </div>
-  <a class="btn btn-glass btn-block" href="#/d/home">${ic("users",18)} رفتن به نمای پزشک</a>`;
+  <a class="btn btn-glass btn-block" href="#/d/home">${ic("users",18)} رفتن به نمای پزشک</a>
+  <a class="btn btn-block" style="margin-top:10px;background:linear-gradient(135deg,#1d2c58,#1d8fa0);color:#fff" href="https://products.rahnegasht.com/#home" target="_blank" rel="noopener">${ic("spark",18)} محصولات رهنگاشت</a>`;
   const draw = () => { const m = M[metric]; $("#mc").innerHTML = `<div class="row" style="align-items:baseline;gap:6px;margin-bottom:6px"><b style="font-size:28px">${metric==="bp"?`${fa(last(p.sys))}/${fa(last(p.dia))}`:fa(last(m.vals))}</b><span class="small muted">${m.unit}</span></div>${lineChart(m.vals, S.months, { second:m.second })}`; };
   draw();
   $("#ms").onclick = e => { const b = e.target.closest("button"); if (!b) return; metric = b.dataset.m; $("#ms").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); draw(); };

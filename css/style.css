@@ -37,6 +37,9 @@ svg{display:block}
 .side-links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .side-links a{font-size:12.5px;text-decoration:none;color:var(--ink);background:rgba(255,255,255,.6);padding:9px 10px;border-radius:12px;text-align:center;border:1px solid transparent}
 .side-links a.on{border-color:var(--p1);color:var(--p2);font-weight:600}
+.products-link{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#1d2c58,#1d8fa0);color:#fff;font-size:13.5px;font-weight:700}
+.products-link small{font-size:11px;font-weight:400;opacity:.85;direction:ltr}
+.credit a{color:var(--p2)}
 .link-btn{margin-top:16px;font-size:12.5px;color:var(--bad);text-decoration:underline}
 .credit{margin-top:14px;font-size:11.5px;color:var(--faint)}
 
